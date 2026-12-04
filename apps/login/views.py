@@ -1,9 +1,26 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout 
 
 # Create your views here.
+# REVIEW: revisar a view abaixo
 def index(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    if request.method == 'POST':
+        username = request.POST.get('username','').strip()
+        password = request.POST.get('password','')
+        user = authenticate(request,username=username, password=password)
+        if user is not None:
+            auth_login(request, user)
+            return redirect('home')
+        return render(request, 'index.html',{
+            'error': "Nome do usuário ou senha inválidos."
+        })
     return render(request, 'index.html')
+
+
 def novo_usuario(request):
     if request.method =='POST':
         first_name = request.POST.get('first_name','').strip().title()        
@@ -27,3 +44,7 @@ def novo_usuario(request):
 
 def novo_usuario_sucesso(request):
     return render(request, 'novo_usuario_sucesso.html')
+
+def logout(request):
+    auth_logout(request)
+    return redirect('index')

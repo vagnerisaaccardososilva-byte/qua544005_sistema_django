@@ -16,8 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from apps.login import views as login_viwes
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',include('apps.login.urls')),
+    path('eventos/', include('apps.eventos.urls')),
+    path('logout/', login_viwes.logout,name='logout')
 ]
