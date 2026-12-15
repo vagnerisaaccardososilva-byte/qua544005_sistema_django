@@ -4,18 +4,19 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 
 
 # Create your views here.
-# REVIEW: revisar a view abaixo
+
 def index(request):
-    # TODO: acrescentar o if abaixo
-    # if request.user.is_authenticated:
-    #     return redirect('home')
+    if request.user.is_authenticated:
+        return redirect('home')
+    if request.method == 'POST':
+        ...
     
     if request.method == 'POST':
         username = request.POST.get('username','').strip()
         password = request.POST.get('password','')
         user = authenticate(request,username=username,password=password) # REVIEW: essa linha é necessária?
 
-        # REVIEW: trecho comentado abaixo é necessário?
+        
         if user is not None:
             auth_login(request, user)
             return redirect('home')

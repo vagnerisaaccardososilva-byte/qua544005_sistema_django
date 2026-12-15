@@ -25,7 +25,10 @@ SECRET_KEY = 'django-insecure-%o6k^6%)4!q%0fyfh3q%ffpw*o(%u%z5_mkqvc%zd$y!l2@^u)
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    'vagner_silva_sistema_django.onrender.com',
+]
 
 
 # Application definition
@@ -127,3 +130,4 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+LOGIN_URL = 'index'
