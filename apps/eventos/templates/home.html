@@ -1,26 +1,185 @@
 {% extends 'base_eventos.html' %}
 {% block title %}Home Page{% endblock %}
 {% block content %}
-    <div class="row mt-5">
-        <h1>Olá, {{ user.username}}, bem vindo! </h1>
-    </div>
-    <hr>
-    <div class="row mt-5">
-        <h2>Lista de eventos</h2>
-        <ul>
-            {% for evento in eventos %}
-                <li>
-                    {{ evento.codigo_evento }}
-                    {{ evento.nome }}
-                    {{ evento.local }}
-                    {{ evento.data_evento|date:"d/m/Y"  }}
-                    {{ evento.horario }}
-                    <a href="{% url 'alterar_evento' evento.codigo_evento %}">Alterar</a> |
-                    <a href="{% url 'excluir_evento' evento.codigo_evento%}">Excluir</a>
-                </li>
-            {% empty %}
-                <li>Nenhum evento cadastrado.</li>
-            {% endfor %}
-        </ul>
-    </div>
+<style>
+  body.bg-dark{background-color:#000 !important}
+  #eh-sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+  .eh{--eh-card:#0f1638;--eh-line:#243166;--eh-mut:#8b97c9;--eh-ac:#22d3ee;--eh-ac2:#818cf8;color:#e6ebff}
+  .eh-nv{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--eh-line);margin:18px 0 14px;scrollbar-width:none}
+  .eh-nv button,.eh-nv a{background:none;border:0;border-bottom:2px solid transparent;color:var(--eh-mut);padding:11px 14px;cursor:pointer;font-size:.95rem;white-space:nowrap;text-decoration:none}
+  .eh-nv .on{color:#fff;border-color:var(--eh-ac)}
+  .eh-nv .reg{margin-left:auto;color:var(--eh-ac)}
+  .eh-chs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;scrollbar-width:none}
+  .eh-chs button{background:var(--eh-card);color:var(--eh-mut);border:1px solid var(--eh-line);border-radius:999px;padding:6px 13px;font-size:.82rem;cursor:pointer;white-space:nowrap}
+  .eh-chs button.on{background:var(--eh-ac);color:#04121a;border-color:var(--eh-ac);font-weight:600}
+  .eh-rw{margin:0 0 26px}
+  .eh-rw h2{font-size:1.1rem;margin:0 0 10px}
+  .eh-rl{position:relative}
+  .eh-sc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 14px;scroll-behavior:smooth}
+  .eh-sc::-webkit-scrollbar{display:none}
+  .eh-p{flex:0 0 190px;height:270px;scroll-snap-align:start;border-radius:14px;position:relative;overflow:hidden;border:1px solid var(--eh-line);transition:.25s;display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+  .eh-p:hover{transform:scale(1.07);z-index:2;box-shadow:0 12px 35px #000a;border-color:var(--eh-ac)}
+  .eh-p::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#050818f2);pointer-events:none}
+  .eh-p>*{position:relative;z-index:1}
+  .eh-em{position:absolute !important;top:18px;left:0;right:0;text-align:center;font-size:3.4rem;filter:drop-shadow(0 4px 12px #0008)}
+  .eh-bd{align-self:flex-start;font-size:.72rem;padding:3px 9px;border-radius:999px;background:#22d3ee1f;color:var(--eh-ac);border:1px solid #22d3ee55}
+  .eh-bd.p{background:#8b97c91f;color:var(--eh-mut);border-color:#8b97c955}
+  .eh-bd.n{color:#f87171;border-color:#f87171;background:#f871711f}
+  .eh-p h3{margin:6px 0 2px;font-size:.95rem;color:#fff}
+  .eh-p p{margin:0;color:#c3cbf0;font-size:.76rem}
+  .eh-acts{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+  .eh-f{flex:1;display:flex;margin:0}
+  .eh-b{border:1px solid var(--eh-line);background:#050818aa;color:#e6ebff;border-radius:10px;padding:6px 9px;font-size:.74rem;cursor:pointer;text-decoration:none}
+  .eh-b.sub{flex:1;border:0;font-weight:700;color:#04121a;background:linear-gradient(90deg,var(--eh-ac),var(--eh-ac2))}
+  .eh-b.sub.done{background:#10b98133;color:#6ee7b7;border:1px solid #10b981}
+  .eh-b.del:hover{color:#f87171;border-color:#f87171}
+  .eh-b.ed:hover{color:var(--eh-ac);border-color:var(--eh-ac)}
+  .eh-more{display:none}.eh-p:hover .eh-more{display:inline-block}
+  @media(hover:none){.eh-more{display:inline-block}.eh-ar{display:none !important}}
+  .eh-ar{position:absolute;top:50%;transform:translateY(-60%);z-index:3;width:38px;height:90px;border:0;background:#050818cc;color:#fff;font-size:1.4rem;cursor:pointer;border-radius:8px}
+  .eh-ar.l{left:-6px}.eh-ar.r{right:-6px}
+</style>
+<canvas id="eh-sky"></canvas>
+
+<div class="row mt-5">
+    <h1>Olá, {{ user.username }}, bem vindo!</h1>
+</div>
+<hr>
+
+<div class="eh">
+  <nav class="eh-nv" id="eh-nv">
+    <button data-sec="inicio" class="on">Início</button>
+    <button data-sec="futuros">Eventos futuros</button>
+    <button data-sec="encerrados">Eventos encerrados</button>
+    <a class="reg" href="{% url 'novo_evento' %}">＋ Registrar evento</a>
+  </nav>
+
+  <div class="eh-chs" id="eh-chs">
+    <button data-cat="todos" class="on">Todos</button>
+    <button data-cat="tecnologia">Tecnologia</button>
+    <button data-cat="musica">Música</button>
+    <button data-cat="esporte">Esporte</button>
+    <button data-cat="educacao">Educação</button>
+    <button data-cat="cinema">Cinema</button>
+    <button data-cat="outros">Outros</button>
+  </div>
+
+  <div id="eh-rows"></div>
+
+  <div id="eh-src" hidden>
+    {% for evento in eventos %}
+    <article class="eh-p" data-id="{{ evento.codigo_evento }}" data-cat="{{ evento.categoria }}"
+             data-dt="{{ evento.data_evento|date:'Y-m-d' }}T{{ evento.horario|time:'H:i'|default:'00:00' }}"
+             data-h="{% widthratio evento.codigo_evento 1 47 %}">
+      <div class="eh-em">🎟️</div>
+      <span class="eh-bd"></span>
+      <h3>{{ evento.nome }}</h3>
+      <p>{{ evento.data_evento|date:"d/m/Y" }} · {{ evento.horario|time:"H:i" }}</p>
+      <p>📍 {{ evento.local }}</p>
+      <div class="eh-acts">
+        <form class="eh-f" method="post" action="{% url 'inscrever_evento' evento.codigo_evento %}">
+          {% csrf_token %}
+          <button type="submit" class="eh-b sub{% if evento.codigo_evento in inscritos %} done{% endif %}" data-insc="1">{% if evento.codigo_evento in inscritos %}✓ Inscrito{% else %}Inscrever-se{% endif %}</button>
+        </form>
+        <a class="eh-b ed eh-more" href="{% url 'alterar_evento' evento.codigo_evento %}">Alterar</a>
+        <a class="eh-b del eh-more" href="{% url 'excluir_evento' evento.codigo_evento %}" onclick="return confirm('Excluir este evento?')">Excluir</a>
+      </div>
+    </article>
+    {% empty %}
+    <p>Nenhum evento cadastrado.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+(function(){
+  const cards=[...document.querySelectorAll('#eh-src .eh-p')];
+  const out=document.getElementById('eh-rows');
+  let sec='inicio',cat='todos';
+  const CATS=[['tecnologia','Tecnologia','💻'],['musica','Música','🎵'],['esporte','Esporte','🏆'],['educacao','Educação','📚'],['cinema','Cinema','🎬'],['outros','Outros','🎟️']];
+  const EMO={};CATS.forEach(c=>EMO[c[0]]=c[2]);
+  const TXT={p:'Encerrado',n:'● Ao vivo',f:'Aberto'};
+
+  function when(el){
+    const s=new Date(el.dataset.dt),n=new Date();
+    return n>new Date(+s+3*3600*1000)?'p':n>=s?'n':'f';
+  }
+
+  function row(title,list){
+    if(!list.length)return null;
+    const d=document.createElement('div');
+    d.className='eh-rw';
+    d.innerHTML='<h2></h2><div class="eh-rl"><button class="eh-ar l" data-a="-1">‹</button><div class="eh-sc"></div><button class="eh-ar r" data-a="1">›</button></div>';
+    d.querySelector('h2').textContent=title;
+    const sc=d.querySelector('.eh-sc');
+    list.forEach(c=>{
+      const k=c.cloneNode(true),w=when(c),h=(+c.dataset.h||0)%360;
+      k.style.background='linear-gradient(145deg,hsl('+h+' 70% 35%),hsl('+h+' 60% 14%))';
+      const b=k.querySelector('.eh-bd');
+      b.textContent=TXT[w];b.classList.add(w);
+      k.querySelector('.eh-em').textContent=EMO[c.dataset.cat]||'🎟️';
+      const s=k.querySelector('[data-insc]');
+      if(w==='p'&&!s.classList.contains('done')){s.textContent='Encerrado';s.disabled=true;s.style.opacity='.5'}
+      sc.appendChild(k);
+    });
+    return d;
+  }
+
+  function grp(list){return CATS.map(c=>[c[2]+' '+c[1],list.filter(e=>e.dataset.cat===c[0])])}
+
+  function render(){
+    const L=cards.filter(c=>cat==='todos'||c.dataset.cat===cat);
+    const P=L.filter(c=>when(c)==='p'),N=L.filter(c=>when(c)==='n'),F=L.filter(c=>when(c)==='f');
+    const A=N.concat(F);
+    let rows;
+    if(sec==='inicio')rows=[['🔴 Acontecendo agora',N],['🔥 Próximos eventos',F],['⏪ Já aconteceram',P]];
+    else if(sec==='futuros')rows=cat==='todos'?grp(A):[['🔥 Eventos futuros',A]];
+    else rows=cat==='todos'?grp(P):[['⏪ Eventos encerrados',P]];
+    out.innerHTML='';
+    rows.forEach(r=>{const e=row(r[0],r[1]);if(e)out.appendChild(e)});
+    if(!out.children.length)out.innerHTML='<p style="color:#8b97c9">Nenhum evento aqui ainda.</p>';
+  }
+
+  document.addEventListener('click',e=>{
+    const n=e.target.closest('[data-sec]');
+    if(n){sec=n.dataset.sec;document.querySelectorAll('#eh-nv [data-sec]').forEach(b=>b.classList.toggle('on',b===n));render();return}
+    const g=e.target.closest('[data-cat]');
+    if(g&&g.closest('#eh-chs')){cat=g.dataset.cat;document.querySelectorAll('#eh-chs [data-cat]').forEach(b=>b.classList.toggle('on',b===g));render();return}
+    const a=e.target.closest('[data-a]');
+    if(a){a.parentElement.querySelector('.eh-sc').scrollBy({left:a.dataset.a*600})}
+  });
+  render();
+
+  /* estrelas */
+  const c=document.getElementById('eh-sky'),x=c.getContext('2d');
+  let W,H,S=[],sh=[];
+  function rs(){
+    const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;
+    c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);
+    S=Array.from({length:Math.round(W*H/5500)},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*.9+.1,t:Math.random()*6}));
+  }
+  addEventListener('resize',rs);rs();
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function f(){
+    x.clearRect(0,0,W,H);
+    for(const s of S){
+      if(!rm){s.x-=s.z*.6;if(s.x<0){s.x=W;s.y=Math.random()*H}}
+      s.t+=.03;
+      const a=.4+.6*s.z*(.7+.3*Math.sin(s.t));
+      x.fillStyle='rgba('+(200+s.z*55|0)+','+(220+s.z*35|0)+',255,'+a+')';
+      x.beginPath();x.arc(s.x,s.y,s.z*1.5,0,7);x.fill();
+    }
+    if(!rm&&Math.random()<.008)sh.push({x:Math.random()*W,y:Math.random()*H*.5,l:0});
+    sh=sh.filter(m=>{
+      m.x-=9;m.y+=4.5;m.l++;
+      const g=x.createLinearGradient(m.x,m.y,m.x+70,m.y-35);
+      g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
+      x.strokeStyle=g;x.lineWidth=1.5;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x+70,m.y-35);x.stroke();
+      return m.l<80;
+    });
+    requestAnimationFrame(f);
+  }
+  f();
+})();
+</script>
 {% endblock %}

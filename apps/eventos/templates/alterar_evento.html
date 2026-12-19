@@ -9,6 +9,10 @@
     <form action="{% url 'alterar_evento' evento.codigo_evento %}" method="POST">
         {% csrf_token %}
         {% include 'includes/form.html' %}
+        <div class="mb-3">
+            <label for="categoria"class="form-label">Categoria:</label>
+            {{ form.categoria}}
+        </div>
         <div class="d-flex justify-content-start mt-5 mb-5">
             <button type="submit" class="btn btn-primary">
                 Alterar

@@ -5,7 +5,7 @@ from .models import Evento
 class EventoForm(forms.ModelForm):
     class Meta:
         model = Evento
-        fields = ['nome','local','data_evento','horario']
+        fields = ['nome','local','data_evento','horario','categoria']
         widgets = {
             'nome': forms.TextInput(
                 attrs={
@@ -31,12 +31,18 @@ class EventoForm(forms.ModelForm):
                 }
             ),
             'horario': forms.TimeInput(
-                format="%h:%m",
+                format="%H:%M",
                 attrs={
                     'type': "time",
                     'class': "form-control",
                     'id': "horario",
                     'required': True,
+                }
+            ),
+            'categoria':forms.Select(
+                attrs={
+                    'class':'form-select',
+                    'id':'categoria',
                 }
             ),
         }
